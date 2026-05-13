@@ -1,0 +1,48 @@
+name: Lab24 Eval Gate
+
+on:
+  push:
+    paths:
+      - "**.py"
+      - "requirements.txt"
+      - ".github/workflows/eval-gate.yml"
+  pull_request:
+    paths:
+      - "**.py"
+      - "requirements.txt"
+      - ".github/workflows/eval-gate.yml"
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Compile Python files
+        run: |
+          python - <<'PY'
+          import pathlib, py_compile, sys
+          failed = []
+          for path in pathlib.Path(".").rglob("*.py"):
+              if ".venv" in path.parts:
+                  continue
+              try:
+                  py_compile.compile(str(path), doraise=True)
+              except Exception as e:
+                  failed.append((str(path), str(e)))
+          if failed:
+              for f, e in failed:
+                  print(f"[FAIL] {f}: {e}")
+              sys.exit(1)
+          print("All Python files compiled successfully.")
+          PY

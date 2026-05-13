@@ -1,0 +1,20 @@
+groq
+python-dotenv
+pandas
+numpy
+scikit-learn
+sentence-transformers
+faiss-cpu; platform_system != "Windows"
+ragas>=0.2.0
+datasets
+langchain
+langchain-community
+langchain-groq
+pytest
+presidio-analyzer
+presidio-anonymizer
+matplotlib
+transformers
+torch
+requests
+qdrant-client
